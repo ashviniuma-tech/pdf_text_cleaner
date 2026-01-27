@@ -1,7 +1,4 @@
-"""
-PDF Processing Pipeline - All-in-One Script
-This script contains all 6 steps in a single file.
-"""
+
 
 import fitz  # PyMuPDF
 import pdfplumber
