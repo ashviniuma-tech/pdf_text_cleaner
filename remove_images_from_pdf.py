@@ -22,7 +22,7 @@ def remove_images_from_pdf(input_pdf_path, output_pdf_path):
         print(f"Processing PDF: {input_pdf_path}")
         print(f"Total pages: {len(doc)}")
         
-        images_removed = 0
+        total_images_removed = 0
         
         # Iterate through each page
         for page_num in range(len(doc)):
@@ -33,27 +33,35 @@ def remove_images_from_pdf(input_pdf_path, output_pdf_path):
             
             if image_list:
                 print(f"Page {page_num + 1}: Found {len(image_list)} image(s)")
-                images_removed += len(image_list)
                 
-                # Remove each image by getting its xref and deleting it
-                for img_index, img in enumerate(image_list):
-                    xref = img[0]  # xref is the first item in the image tuple
-                    
-                    # Delete the image from the PDF
-                    page.delete_image(xref)
+                # We need to collect all xrefs first before deleting
+                xrefs_to_delete = [img[0] for img in image_list]
+                
+                # Now delete each image by its xref
+                for xref in xrefs_to_delete:
+                    try:
+                        page.delete_image(xref)
+                        total_images_removed += 1
+                    except Exception as e:
+                        print(f"  Warning: Could not delete image with xref {xref}: {e}")
+            else:
+                print(f"Page {page_num + 1}: No images found")
         
-        # Save the modified PDF
+        # Clean and save the modified PDF
+        print("\nCleaning and saving PDF...")
         doc.save(output_pdf_path, garbage=4, deflate=True, clean=True)
         doc.close()
         
         print(f"\n✓ Success!")
-        print(f"  Total images removed: {images_removed}")
+        print(f"  Total images removed: {total_images_removed}")
         print(f"  Output saved to: {output_pdf_path}")
         
         return True
         
     except Exception as e:
         print(f"Error processing PDF: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return False
 
 def main():
